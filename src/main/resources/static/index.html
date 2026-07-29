@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Spring WebSocket Chat</title>
+</head>
+
+<body>
+
+<h2>Spring Boot WebSocket Chat</h2>
+
+<input
+        id="sender"
+        placeholder="Your Name">
+
+<br><br>
+
+<input
+        id="message"
+        placeholder="Type message">
+
+<button onclick="sendMessage()">
+    Send
+</button>
+
+<hr>
+
+<ul id="messages"></ul>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script>
+
+    let stompClient = null;
+
+    function connect() {
+
+        const socket = new SockJS('/ws');
+
+        stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function () {
+
+            console.log("Connected");
+
+            stompClient.subscribe("/topic/messages", function (response) {
+
+                const chatMessage = JSON.parse(response.body);
+
+                const li = document.createElement("li");
+
+                li.textContent =
+                    chatMessage.sender +
+                    " : " +
+                    chatMessage.message;
+
+                document
+                    .getElementById("messages")
+                    .appendChild(li);
+
+            });
+
+        });
+
+    }
+
+    function sendMessage() {
+
+        const sender =
+            document.getElementById("sender").value;
+
+        const message =
+            document.getElementById("message").value;
+
+        stompClient.send(
+            "/app/chat",
+            {},
+            JSON.stringify({
+                sender: sender,
+                message: message
+            })
+        );
+
+        document.getElementById("message").value = "";
+
+    }
+
+    connect();
+
+</script>
+
+</body>
+
+</html>

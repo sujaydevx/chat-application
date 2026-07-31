@@ -11,6 +11,7 @@ public class ChatController {
     @MessageMapping("/chat")
     @SendTo("/topic/messages")
     public ChatMessage sendMessage(ChatMessage message) {
+        System.out.println("this is just for testing purposes.");
         return message;
     }
 }
